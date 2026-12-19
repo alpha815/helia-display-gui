@@ -612,10 +612,34 @@ static void home_show(bool show)
     ui_topbar_home_pill_show(show);
 }
 
+/* Back to Home after HOME_TIMEOUT_MS without a touch (ui_set_home_timeout; 0: never) */
+#define HOME_TIMEOUT_MS 60000
+static uint32_t g_home_timeout_ms = HOME_TIMEOUT_MS;
+void ui_set_home_timeout(uint32_t ms) { g_home_timeout_ms = ms; }
+
+/* Something covers the pages: a full-screen child of the screen other than the sky, the pages
+ * and the history page (a sheet, the night clock, an update, the setup, the notification panel). */
+static bool cover_open(void)
+{
+    lv_obj_t *scr = lv_screen_active();
+    const uint32_t n = lv_obj_get_child_count(scr);
+    for (uint32_t i = 0; i < n; i++) {
+        lv_obj_t *c = lv_obj_get_child(scr, (int32_t)i);
+        if (c == U.sky || c == U.tv || c == ui_detail_root() || lv_obj_is_hidden(c)) continue;
+        if (lv_obj_get_width(c) >= UI_W && lv_obj_get_height(c) >= UI_H) return true;
+    }
+    return false;
+}
+
 static void home_idle_cb(lv_timer_t *t)
 {
     (void)t;
-    if (g_home_shown && lv_display_get_inactive_time(NULL) >= g_home_idle_ms) home_show(false);
+    const uint32_t idle = lv_display_get_inactive_time(NULL);
+    if (g_home_shown && idle >= g_home_idle_ms) home_show(false);
+    if (g_home_timeout_ms && idle >= g_home_timeout_ms && (U.page != PAGE_HOME || ui_detail_is_open()) && !cover_open()) {
+        LV_LOG_USER("back to Home after %u s without a touch", (unsigned)(idle / 1000));
+        ui_goto(PAGE_HOME);             /* closes a history too */
+    }
 }
 
 static void on_indev_press(lv_event_t *e)
@@ -1330,6 +1354,7 @@ static void stage_setup(lv_obj_t *scr)
  *   UI_NIGHT=1|red    open the night clock (red tone)
  *   UI_TAPS, UI_TAP_MS  scripted taps / drags
  *   UI_HOME_IDLE_MS   Home pill idle timeout
+ *   UI_HOME_TIMEOUT_MS  back to Home after this long without a touch (0: never)
  *   UI_SNAPSHOT=path  write a PNG of the screen and exit; UI_SNAP_MS = delay after the taps
  *   UI_BOOT=hold      keep the boot screen up */
 static void boot_finish(void)
@@ -1373,6 +1398,8 @@ static void boot_finish(void)
         }
     const char *hs = ui_env("UI_HOME_IDLE_MS");
     if (hs && atoi(hs) > 0) g_home_idle_ms = (uint32_t)atoi(hs);
+    const char *ht = ui_env("UI_HOME_TIMEOUT_MS");
+    if (ht && *ht) g_home_timeout_ms = (uint32_t)atoi(ht);
     lv_timer_create(home_idle_cb, 250, NULL);
 #if HELIA_SIM && LV_USE_SNAPSHOT && LV_USE_LODEPNG
     const char *snap = ui_env("UI_SNAPSHOT");

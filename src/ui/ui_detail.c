@@ -1536,6 +1536,7 @@ void ui_detail_close(void)
 }
 
 bool ui_detail_is_open(void) { return D.open; }
+lv_obj_t *ui_detail_root(void) { return D.root; }
 
 void ui_detail_update(const ui_state_t *s)
 {
