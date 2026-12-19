@@ -1,0 +1,23 @@
+{
+  "name": "helia-gui",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Helia smart display GUI (LVGL 9.6, 1280x800) and the contracts its data sources implement",
+  "keywords": ["lvgl", "gui", "weather", "air-quality", "esp32-p4"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alpha815/helia-display-gui.git"
+  },
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": [
+    { "owner": "lvgl", "name": "lvgl", "version": "9.6.0" }
+  ],
+  "build": {
+    "srcDir": "src",
+    "includeDir": "include"
+  },
+  "export": {
+    "exclude": ["sim", "docs", "test", "tools", "build", ".vscode"]
+  }
+}

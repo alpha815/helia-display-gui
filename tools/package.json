@@ -1,0 +1,8 @@
+{
+  "name": "helia-gui-tools",
+  "private": true,
+  "description": "Build tools for tools/make_assets.py: lv_font_conv renders the bitmap fonts (bmfonts). Run `npm install` here once.",
+  "devDependencies": {
+    "lv_font_conv": "1.5.3"
+  }
+}

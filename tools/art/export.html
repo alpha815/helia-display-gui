@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>asset export</title><script src="lib.js"></script><script src="mascot.js"></script><script src="sunflower.js"></script>
+<style>html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; } svg { display: block; }</style>
+</head>
+<body>
+<script>
+/* One asset per page, top-left, transparent background. Used by tools/make_assets.py:
+ *   export.html?kind=wx&name=rain&size=104          weather icon (full colour)
+ *   export.html?kind=li&name=gear&size=28&sw=1.9    line icon, white (tinted in LVGL with image recolor)
+ *   export.html?kind=part&mood=sunny&keep=#m-pot&hide=#m-eyes&size=234
+ *        one sunflower part in place, buddy origin at (40, 40); the tool crops it to its bounds */
+const q = new URLSearchParams(location.search), size = +q.get("size"), kind = q.get("kind");
+if (kind === "part") {
+  document.body.innerHTML = `<div style="padding:40px">${sunflowerSVG(q.get("mood"), size)}</div>`;
+  const svg = document.querySelector("svg");
+  svg.style.visibility = "hidden";
+  for (const sel of (q.get("keep") || "").split(",").filter(Boolean)) svg.querySelectorAll(sel).forEach(e => e.style.visibility = "visible");
+  for (const sel of (q.get("hide") || "").split(",").filter(Boolean)) svg.querySelectorAll(sel).forEach(e => e.style.visibility = "hidden");
+} else {
+  document.body.innerHTML = kind === "wx" ? wx(q.get("name"), size) : li(q.get("name"), size, "#fff", +(q.get("sw") || 1.9));
+}
+</script>
+</body></html>

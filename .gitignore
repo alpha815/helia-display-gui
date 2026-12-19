@@ -1,0 +1,26 @@
+# Build output
+build*/
+
+# LVGL for the simulator, cloned by CMake (sim/lvgl)
+sim/lvgl/
+
+# PlatformIO
+.pio/
+
+# Tooling
+.cache/
+compile_commands.json
+
+# OS files
+.DS_Store
+
+# Dependencies LVGL fetches when they are not installed (e.g. SDL2)
+.deps/
+.venv/
+
+# Secrets: never committed
+secrets/
+secrets.*
+
+# tools/ npm install (lv_font_conv)
+node_modules/
