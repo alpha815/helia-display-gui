@@ -463,6 +463,20 @@ static void update_notes(const ui_state_t *s)
     } else ui_notify_set(NOTE_AIR, false, NULL, 0, NULL, NULL, PAGE_HOME);
 }
 
+/* the sync icon at rest: the cloud with a tick while the database and the forecast answer, an
+ * amber "!" while either does not (its notification chip says which) */
+static void sync_rest(const ui_state_t *s)
+{
+    if (!U.sync) return;
+    const bool ok = !s->db_down && s->wx_live;
+    const lv_image_dsc_t *g = ok ? &img_li_cloudok_24 : &img_li_alert_24;
+    if (lv_image_get_src(U.sync) == g) return;
+    lv_image_set_src(U.sync, g);
+    lv_obj_set_style_image_recolor(U.sync, lv_color_hex(UI_WARN), 0);
+    lv_obj_set_style_image_recolor_opa(U.sync, ok ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+    lv_obj_set_style_image_opa(U.sync, ok ? 191 : LV_OPA_COVER, 0);
+}
+
 static void refresh(void)
 {
     ui_state_t *s = &U.st;
@@ -473,6 +487,7 @@ static void refresh(void)
     ui_topbar_date(s->now);
     room_air(s);
     update_notes(s);
+    sync_rest(s);
     for (int m = 0; m < M_COUNT; m++) climate_get_stats((metric_id_t)m, &s->st[m]);
     s->st_out_temp = s->st[M_OUT_TEMP];
     s->st_press = s->st[M_OUT_PRESS];
@@ -693,7 +708,7 @@ static void refresh_tick(lv_timer_t *t)
     if (RF.st == RF_SPIN && RF.done && el >= REF_SPIN_MS) {
         RF.st = RF.err == ESP_OK ? RF_OK : RF_FAIL;
         RF.t0 = lv_tick_get();
-        if (RF.st == RF_OK) refresh();                          /* the fresh data on screen */
+        refresh();                                              /* the fresh data, or the statuses of a failure */
         LV_LOG_USER("refresh %s", RF.st == RF_OK ? "ok" : "failed");
         sync_show(RF.st);
     } else if ((RF.st == RF_OK && el >= REF_OK_MS) || (RF.st == RF_FAIL && el >= REF_FAIL_MS)) {

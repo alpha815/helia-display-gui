@@ -1,6 +1,6 @@
 {
   "name": "helia-gui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
   "description": "Helia smart display GUI (LVGL 9.6, 1280x800) and the contracts its data sources implement",
   "keywords": ["lvgl", "gui", "weather", "air-quality", "esp32-p4"],
