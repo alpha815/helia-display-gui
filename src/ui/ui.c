@@ -910,6 +910,7 @@ void ui_wifi_status_update(void)
     wifi_get_status(&w);
     const lv_image_dsc_t *g = ui_wifi_glyph(w.connected, w.rssi, false);
     if (lv_image_get_src(U.wifi) != g) lv_image_set_src(U.wifi, g);
+    ui_wifi_page_tick();
 }
 
 static void on_gear(lv_event_t *e) { (void)e; ui_goto(PAGE_SETTINGS); }

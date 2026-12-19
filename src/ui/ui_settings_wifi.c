@@ -623,6 +623,22 @@ void ui_wifi_build(lv_obj_t *p, int32_t pad, int32_t w, int32_t h)
     empty_show();
 }
 
+/* every second (ui.c): the link changed under the page (dropped, forgotten, back): its status and
+ * the list's "Connected" mark again */
+void ui_wifi_page_tick(void)
+{
+    if (!W.list) return;
+    static bool was;
+    static char was_ssid[33];
+    wifi_status_t s;
+    wifi_get_status(&s);
+    if (s.connected == was && !strcmp(s.ssid, was_ssid)) return;
+    was = s.connected;
+    snprintf(was_ssid, sizeof(was_ssid), "%s", s.ssid);
+    status_show();
+    rows_mark();
+}
+
 /* selected in the list: fresh status; the first time, a scan */
 void ui_wifi_shown(void)
 {

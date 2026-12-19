@@ -97,6 +97,7 @@ void ui_about_update(const ui_state_t *s);
 /* Settings > Wi-Fi (ui_settings_wifi.c): built into the section page; shown = selected */
 void ui_wifi_build(lv_obj_t *page, int32_t pad, int32_t w, int32_t h);
 void ui_wifi_shown(void);
+void ui_wifi_page_tick(void);                     /* every second: redraw when the link changed */
 void ui_kb_style(lv_obj_t *kb);                   /* the on-screen keyboard's look (Wi-Fi, Location) */
 /* Settings > Location (ui_settings_loc.c); changed() runs after a place is saved */
 void ui_loc_build(lv_obj_t *page, int32_t pad, int32_t w, int32_t h, void (*changed)(void));

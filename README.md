@@ -42,7 +42,7 @@ library.json  the PlatformIO manifest: only src/ and include/ are built
 ```ini
 ; platformio.ini
 lib_deps =
-    https://github.com/alpha815/helia-display-gui.git#v1.1.1
+    https://github.com/alpha815/helia-display-gui.git#v1.1.2
 build_flags =
     -DLV_CONF_INCLUDE_SIMPLE -Iinclude      ; the firmware's own lv_conf.h
 ```
